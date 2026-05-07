@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { analyticsAPI } from '../services/api';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from 'recharts';
 
-const STATUS_COLORS = { pending: '#facc15', in_progress: '#3b82f6', resolved: '#14b8a6', escalated: '#ef4444', closed: '#64748b' };
+const STATUS_COLORS = { pending: '#f59e0b', in_progress: '#3b82f6', resolved: '#10b981', escalated: '#ef4444', closed: '#64748b' };
 const DAY_OPTIONS = [7, 14, 30, 60];
 
 const DUMMY_A_SUMMARY = { total: 1247, resolution_rate: 74.9, avg_resolution_hours: 36, escalated: 68 };
@@ -44,16 +44,13 @@ export default function AnalyticsPage() {
   const [statusData, setStatusData] = useState(DUMMY_A_STATUS);
   const [departments, setDepartments] = useState(DUMMY_A_DEPTS);
   const [days, setDays] = useState(30);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       try {
         const [sumRes, catRes, statusRes, deptRes] = await Promise.all([
-          analyticsAPI.summary(),
-          analyticsAPI.categoryBreakdown(),
-          analyticsAPI.statusBreakdown(),
-          analyticsAPI.departmentBreakdown(),
+          analyticsAPI.summary(), analyticsAPI.categoryBreakdown(),
+          analyticsAPI.statusBreakdown(), analyticsAPI.departmentBreakdown(),
         ]);
         const s = sumRes.data;
         if (s && typeof s === 'object' && typeof s.total === 'number' && s.total > 0) setSummary(s);
@@ -72,31 +69,33 @@ export default function AnalyticsPage() {
   }, [days]);
 
   const stats = summary ? [
-    { label: 'Total Complaints', value: summary.total, trend: '+5.2%', up: true, border: 'border-brand-navy', icon: 'description', iconBg: 'bg-brand-navy/5', iconColor: 'text-brand-navy' },
-    { label: 'Resolution Rate', value: `${summary.resolution_rate || 0}%`, trend: '', up: true, border: 'border-teal-custom', icon: 'check_circle', iconBg: 'bg-teal-custom/5', iconColor: 'text-teal-custom' },
-    { label: 'Avg Resolution Hours', value: `${summary.avg_resolution_hours || 0}h`, trend: '', up: true, border: 'border-blue-custom', icon: 'schedule', iconBg: 'bg-blue-custom/5', iconColor: 'text-blue-custom' },
-    { label: 'Escalated', value: summary.escalated || 0, trend: '', up: false, border: 'border-red-custom', icon: 'priority_high', iconBg: 'bg-red-custom/5', iconColor: 'text-red-custom' },
+    { label: 'Total Complaints', value: summary.total, icon: 'description', iconBg: 'bg-primary-50', iconColor: 'text-primary' },
+    { label: 'Resolution Rate', value: `${summary.resolution_rate || 0}%`, icon: 'check_circle', iconBg: 'bg-accent-50', iconColor: 'text-accent' },
+    { label: 'Avg Resolution', value: `${summary.avg_resolution_hours || 0}h`, icon: 'schedule', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' },
+    { label: 'Escalated', value: summary.escalated || 0, icon: 'priority_high', iconBg: 'bg-red-50', iconColor: 'text-danger' },
   ] : [];
 
   const maxCat = categories.length > 0 ? Math.max(...categories.map((c) => c.count)) : 1;
 
   return (
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-      <header className="bg-white border-b border-slate-200 p-6">
-        <h2 className="text-2xl font-bold text-brand-navy leading-tight">Analytics</h2>
-        <p className="text-slate-500 font-medium">Insights &amp; Performance</p>
+      <header className="bg-white border-b border-slate-100 px-6 py-5">
+        <h2 className="page-title text-xl">Analytics</h2>
+        <p className="page-subtitle">Insights & Performance</p>
       </header>
 
-      <div className="p-6 space-y-6 overflow-y-auto">
+      <div className="p-4 lg:p-6 space-y-5 overflow-y-auto">
         {/* Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((s) => (
-            <div key={s.label} className={`bg-white p-6 rounded-xl border-l-4 ${s.border} shadow-sm flex justify-between items-start`}>
-              <div>
-                <p className="text-sm font-medium text-slate-500">{s.label}</p>
-                <p className="text-3xl font-bold text-brand-navy mt-1">{s.value}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {stats.map((s, i) => (
+            <div key={s.label} className="stat-card animate-fade-up" style={{ animationDelay: `${i * 0.05}s` }}>
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-slate-400">{s.label}</p>
+                <div className={`p-2 ${s.iconBg} rounded-xl`}>
+                  <span className={`material-symbols-outlined ${s.iconColor} text-lg`}>{s.icon}</span>
+                </div>
               </div>
-              <div className={`p-2 ${s.iconBg} rounded-lg`}><span className={`material-symbols-outlined ${s.iconColor}`}>{s.icon}</span></div>
+              <p className="text-2xl font-bold text-slate-900 mt-1">{s.value}</p>
             </div>
           ))}
         </div>
@@ -104,74 +103,73 @@ export default function AnalyticsPage() {
         {/* Day Selector */}
         <div className="flex items-center gap-2">
           {DAY_OPTIONS.map((d) => (
-            <button key={d} onClick={() => setDays(d)} className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${days === d ? 'bg-brand-navy text-white shadow-md' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}`}>{d}d</button>
+            <button key={d} onClick={() => setDays(d)} className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${days === d ? 'bg-primary text-white shadow-md shadow-primary/20' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{d}d</button>
           ))}
         </div>
 
         {/* Trend Chart */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-          <h3 className="font-bold text-brand-navy mb-4">Complaint Volume Over Time</h3>
-          <ResponsiveContainer width="100%" height={250}>
+        <div className="card p-6">
+          <h3 className="font-semibold text-slate-900 mb-4 text-sm">Complaint Volume Over Time</h3>
+          <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={trend}>
-              <defs><linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0B1D51" stopOpacity={0.2} /><stop offset="100%" stopColor="#0B1D51" stopOpacity={0} /></linearGradient></defs>
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(d) => d?.slice(5)} />
-              <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-              <Tooltip />
-              <Area type="monotone" dataKey="count" stroke="#0B1D51" fill="url(#aGrad)" strokeWidth={2} />
+              <defs><linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4F46E5" stopOpacity={0.15} /><stop offset="100%" stopColor="#4F46E5" stopOpacity={0} /></linearGradient></defs>
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(d) => d?.slice(5)} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', fontSize: 12 }} />
+              <Area type="monotone" dataKey="count" stroke="#4F46E5" fill="url(#aGrad)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: '#4F46E5', stroke: '#fff', strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
         {/* Category + Status */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h3 className="font-bold text-brand-navy mb-6">By Category</h3>
-            <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="card p-6">
+            <h3 className="font-semibold text-slate-900 mb-5 text-sm">By Category</h3>
+            <div className="space-y-3">
               {categories.map((cat) => (
                 <div key={cat.category__name || cat.name}>
-                  <div className="flex justify-between text-xs font-medium mb-1"><span>{cat.category__name || cat.name}</span><span>{cat.count}</span></div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div className="bg-brand-navy h-full rounded-full" style={{ width: `${(cat.count / maxCat) * 100}%` }} /></div>
+                  <div className="flex justify-between text-xs font-medium mb-1.5"><span className="text-slate-600">{cat.category__name || cat.name}</span><span className="text-slate-400">{cat.count}</span></div>
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div className="bg-gradient-to-r from-primary to-primary-400 h-full rounded-full transition-all duration-500" style={{ width: `${(cat.count / maxCat) * 100}%` }} /></div>
                 </div>
               ))}
-              {categories.length === 0 && <p className="text-sm text-slate-400">No data</p>}
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
-            <h3 className="font-bold text-brand-navy mb-6 self-start w-full">Status Split</h3>
-            <ResponsiveContainer width="100%" height={180}>
-              <PieChart><Pie data={statusData} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={50} outerRadius={75}>{statusData.map((d, i) => <Cell key={i} fill={STATUS_COLORS[d.status] || '#94a3b8'} />)}</Pie><Tooltip /></PieChart>
+          <div className="card p-6 flex flex-col items-center">
+            <h3 className="font-semibold text-slate-900 mb-5 self-start w-full text-sm">Status Split</h3>
+            <ResponsiveContainer width="100%" height={160}>
+              <PieChart><Pie data={statusData} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={45} outerRadius={68} paddingAngle={3} strokeWidth={0}>{statusData.map((d, i) => <Cell key={i} fill={STATUS_COLORS[d.status] || '#94a3b8'} />)}</Pie><Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} /></PieChart>
             </ResponsiveContainer>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 w-full max-w-xs mt-2">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 w-full max-w-xs mt-2">
               {statusData.map((d) => (
-                <div key={d.status} className="flex items-center gap-2"><div className="w-2 h-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[d.status] || '#94a3b8' }} /><span className="text-xs font-medium">{d.status?.replace('_', ' ')} ({d.count})</span></div>
+                <div key={d.status} className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[d.status] || '#94a3b8' }} /><span className="text-xs text-slate-600 capitalize">{d.status?.replace('_', ' ')} ({d.count})</span></div>
               ))}
             </div>
           </div>
         </div>
 
         {/* Department Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-6 border-b border-slate-100"><h3 className="font-bold text-brand-navy">Department Performance</h3></div>
+        <div className="card overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100"><h3 className="font-semibold text-slate-900 text-sm">Department Performance</h3></div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead><tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold tracking-wider"><th className="px-6 py-4">Department</th><th className="px-6 py-4 text-center">Total</th><th className="px-6 py-4 text-center">Resolved</th><th className="px-6 py-4 text-center">Escalated</th><th className="px-6 py-4">Resolution Rate</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">
+              <thead><tr className="table-header"><th className="table-cell font-semibold">Department</th><th className="table-cell text-center font-semibold">Total</th><th className="table-cell text-center font-semibold">Resolved</th><th className="table-cell text-center font-semibold">Escalated</th><th className="table-cell font-semibold">Rate</th></tr></thead>
+              <tbody className="divide-y divide-slate-50">
                 {departments.map((d) => {
                   const rate = d.resolution_rate || 0;
-                  const color = rate >= 75 ? 'bg-emerald-500 text-emerald-600' : rate >= 50 ? 'bg-amber-500 text-amber-600' : 'bg-rose-500 text-rose-600';
-                  const [barC, textC] = color.split(' ');
+                  const barColor = rate >= 75 ? 'from-accent to-accent-400' : rate >= 50 ? 'from-amber-400 to-amber-300' : 'from-red-400 to-red-300';
+                  const textColor = rate >= 75 ? 'text-accent' : rate >= 50 ? 'text-amber-500' : 'text-danger';
                   return (
-                    <tr key={d.department__name || d.name}>
-                      <td className="px-6 py-4 font-semibold text-brand-navy text-sm">{d.department__name || d.name}</td>
-                      <td className="px-6 py-4 text-center text-sm">{d.total}</td>
-                      <td className="px-6 py-4 text-center text-sm">{d.resolved}</td>
-                      <td className="px-6 py-4 text-center text-sm text-red-custom font-medium">{d.escalated}</td>
-                      <td className="px-6 py-4"><div className="flex items-center gap-3"><div className="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden"><div className={`${barC} h-full`} style={{ width: `${rate}%` }} /></div><span className={`text-sm font-bold ${textC}`}>{rate}%</span></div></td>
+                    <tr key={d.department__name || d.name} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="table-cell font-medium text-slate-800 text-sm">{d.department__name || d.name}</td>
+                      <td className="table-cell text-center text-sm">{d.total}</td>
+                      <td className="table-cell text-center text-sm">{d.resolved}</td>
+                      <td className="table-cell text-center text-sm text-danger font-medium">{d.escalated}</td>
+                      <td className="table-cell"><div className="flex items-center gap-3"><div className="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden"><div className={`bg-gradient-to-r ${barColor} h-full rounded-full`} style={{ width: `${rate}%` }} /></div><span className={`text-xs font-bold ${textColor} w-10 text-right`}>{rate}%</span></div></td>
                     </tr>
                   );
                 })}
-                {departments.length === 0 && <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">No data</td></tr>}
+                {departments.length === 0 && <tr><td colSpan={5} className="table-cell text-center text-slate-400 py-8">No data</td></tr>}
               </tbody>
             </table>
           </div>

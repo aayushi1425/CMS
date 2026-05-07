@@ -4,15 +4,15 @@ import { useAuth } from '../context/AuthContext';
 import { analyticsAPI, complaintsAPI, authAPI } from '../services/api';
 import { AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-const STATUS_COLORS = { pending: '#facc15', in_progress: '#3b82f6', resolved: '#14b8a6', escalated: '#ef4444', closed: '#64748b' };
+const STATUS_COLORS = { pending: '#f59e0b', in_progress: '#3b82f6', resolved: '#10b981', escalated: '#ef4444', closed: '#64748b' };
 
 const STAT_META = [
-  { key: 'total', label: 'Total', borderColor: 'border-brand-navy', iconColor: 'text-brand-navy' },
-  { key: 'pending', label: 'Pending', borderColor: 'border-brand-orange', iconColor: 'text-brand-orange' },
-  { key: 'in_progress', label: 'In Progress', borderColor: 'border-blue-500', iconColor: 'text-blue-500' },
-  { key: 'resolved', label: 'Resolved', borderColor: 'border-teal-500', iconColor: 'text-teal-500' },
-  { key: 'escalated', label: 'Escalated', borderColor: 'border-red-500', iconColor: 'text-red-500' },
-  { key: 'resolution_rate', label: 'Res. Rate', borderColor: 'border-purple-500', iconColor: 'text-purple-500', suffix: '%' },
+  { key: 'total', label: 'Total', icon: 'description', gradient: 'from-primary to-primary-400', iconBg: 'bg-primary-50', iconColor: 'text-primary' },
+  { key: 'pending', label: 'Pending', icon: 'schedule', gradient: 'from-amber-500 to-amber-400', iconBg: 'bg-amber-50', iconColor: 'text-amber-500' },
+  { key: 'in_progress', label: 'In Progress', icon: 'sync', gradient: 'from-blue-500 to-blue-400', iconBg: 'bg-blue-50', iconColor: 'text-blue-500' },
+  { key: 'resolved', label: 'Resolved', icon: 'check_circle', gradient: 'from-accent to-accent-400', iconBg: 'bg-accent-50', iconColor: 'text-accent' },
+  { key: 'escalated', label: 'Escalated', icon: 'priority_high', gradient: 'from-red-500 to-red-400', iconBg: 'bg-red-50', iconColor: 'text-red-500' },
+  { key: 'resolution_rate', label: 'Res. Rate', icon: 'trending_up', gradient: 'from-purple-500 to-purple-400', iconBg: 'bg-purple-50', iconColor: 'text-purple-500', suffix: '%' },
 ];
 
 const DUMMY_SUMMARY = { total: 1247, pending: 89, in_progress: 156, resolved: 934, escalated: 68, resolution_rate: 74.9 };
@@ -35,6 +35,8 @@ const DUMMY_RECENT = [
   { id: 'demo-5', complaint_id: 'CFC-2026-005', title: 'Open drainage cover on AB Road', status: 'in_progress', priority: 'medium', created_at: '2026-03-09', _demo: true },
 ];
 
+const statusBadgeClass = (s) => `badge-${s}`;
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -42,7 +44,6 @@ export default function DashboardPage() {
   const [trend, setTrend] = useState(DUMMY_TREND);
   const [statusData, setStatusData] = useState(DUMMY_STATUS);
   const [recent, setRecent] = useState(DUMMY_RECENT);
-  const [loading, setLoading] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
@@ -67,16 +68,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (user?.role !== 'admin') return;
-
     const fetchPendingCount = async () => {
       try {
         const { data } = await authAPI.getApprovalCount();
         setPendingCount(data.count || 0);
-      } catch {
-        // Silent fail
-      }
+      } catch { /* Silent fail */ }
     };
-
     fetchPendingCount();
   }, [user]);
 
@@ -87,47 +84,37 @@ export default function DashboardPage() {
     return 'Good evening';
   };
 
-  const statusBadge = (s) => {
-    const map = {
-      pending: 'bg-amber-100 text-amber-700',
-      in_progress: 'bg-blue-100 text-blue-700',
-      resolved: 'bg-green-100 text-green-700',
-      escalated: 'bg-red-100 text-red-700',
-      closed: 'bg-slate-100 text-slate-700',
-    };
-    return map[s] || 'bg-slate-100 text-slate-700';
-  };
-
   return (
     <div className="p-4 lg:p-8 max-w-7xl mx-auto">
-      <header className="mb-8">
-        <h1 className="text-2xl lg:text-3xl font-bold text-slate-800">{greeting()}, {user?.first_name || user?.username}</h1>
-        <p className="text-slate-500">Here's what's happening today at a glance.</p>
+      {/* Header */}
+      <header className="page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="page-title">{greeting()}, {user?.first_name || user?.username} 👋</h1>
+          <p className="page-subtitle">Here's what's happening today at a glance.</p>
+        </div>
+        {user?.role === 'citizen' && (
+          <button onClick={() => navigate('/complaints/new')} className="btn-primary">
+            <span className="material-symbols-outlined text-lg">add</span>
+            Report Issue
+          </button>
+        )}
       </header>
 
-      {/* Pending Approvals Banner (Admin Only) */}
+      {/* Admin Pending Approvals */}
       {user?.role === 'admin' && pendingCount > 0 && (
-        <div className="mb-8 bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-orange-500 p-5 rounded-xl shadow-sm">
+        <div className="mb-6 card p-5 border-l-4 border-l-amber-400 bg-gradient-to-r from-amber-50/50 to-white animate-fade-up">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center">
-                <span className="material-symbols-outlined text-orange-600 text-2xl">schedule</span>
+              <div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center">
+                <span className="material-symbols-outlined text-amber-600 text-xl">how_to_reg</span>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-orange-900">
-                  {pendingCount} {pendingCount === 1 ? 'User' : 'Users'} Waiting for Approval
-                </h3>
-                <p className="text-sm text-orange-700">
-                  Field Officers and Department Heads need your approval to access the system.
-                </p>
+                <h3 className="text-sm font-bold text-slate-900">{pendingCount} User{pendingCount > 1 ? 's' : ''} Waiting for Approval</h3>
+                <p className="text-xs text-slate-500">Officers and Department Heads need your approval to access the system.</p>
               </div>
             </div>
-            <button
-              onClick={() => navigate('/admin/approvals')}
-              className="flex-shrink-0 flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-semibold text-sm shadow-sm"
-            >
+            <button onClick={() => navigate('/admin/approvals')} className="btn-sm bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg px-4 py-2 transition-colors">
               Review Now
-              <span className="material-symbols-outlined text-lg">arrow_forward</span>
             </button>
           </div>
         </div>
@@ -135,50 +122,61 @@ export default function DashboardPage() {
 
       {/* Stat Cards */}
       {summary && (
-        <section className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+        <section className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
           {STAT_META.map((s, i) => (
-            <div key={s.key} className={`bg-white p-5 rounded-xl shadow-sm border-l-4 ${s.borderColor}`} style={{ animation: 'fadeUp 0.3s ease both', animationDelay: `${i * 0.04}s` }}>
-              <p className="text-xs font-semibold text-slate-400 uppercase">{s.label}</p>
-              <h3 className="text-2xl font-bold text-slate-800">{summary[s.key] != null ? `${summary[s.key]}${s.suffix || ''}` : '—'}</h3>
+            <div
+              key={s.key}
+              className="stat-card animate-fade-up"
+              style={{ animationDelay: `${i * 0.05}s` }}
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{s.label}</p>
+                <div className={`w-8 h-8 rounded-lg ${s.iconBg} ${s.iconColor} flex items-center justify-center`}>
+                  <span className="material-symbols-outlined text-base">{s.icon}</span>
+                </div>
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 mt-1">
+                {summary[s.key] != null ? `${summary[s.key]}${s.suffix || ''}` : '—'}
+              </h3>
             </div>
           ))}
         </section>
       )}
 
       {/* Charts */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
-          <h4 className="font-bold text-slate-800 mb-4">14-Day Complaint Trend</h4>
-          <ResponsiveContainer width="100%" height={250}>
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <div className="lg:col-span-2 card p-6">
+          <h4 className="font-semibold text-slate-900 mb-4 text-sm">14-Day Complaint Trend</h4>
+          <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={trend}>
               <defs>
                 <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0B1D51" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="#0B1D51" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#4F46E5" stopOpacity={0.15} />
+                  <stop offset="100%" stopColor="#4F46E5" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(d) => d?.slice(5)} />
-              <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-              <Tooltip />
-              <Area type="monotone" dataKey="count" stroke="#0B1D51" fill="url(#trendGrad)" strokeWidth={2} />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(d) => d?.slice(5)} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} allowDecimals={false} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', fontSize: 12 }} />
+              <Area type="monotone" dataKey="count" stroke="#4F46E5" fill="url(#trendGrad)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: '#4F46E5', stroke: '#fff', strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm flex flex-col items-center">
-          <h4 className="font-bold text-slate-800 w-full mb-4">Status Distribution</h4>
-          <ResponsiveContainer width="100%" height={180}>
+        <div className="card p-6 flex flex-col items-center">
+          <h4 className="font-semibold text-slate-900 w-full mb-4 text-sm">Status Distribution</h4>
+          <ResponsiveContainer width="100%" height={160}>
             <PieChart>
-              <Pie data={statusData} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={50} outerRadius={75}>
+              <Pie data={statusData} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={45} outerRadius={68} paddingAngle={3} strokeWidth={0}>
                 {statusData.map((d, i) => <Cell key={i} fill={STATUS_COLORS[d.status] || '#94a3b8'} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
             </PieChart>
           </ResponsiveContainer>
-          <div className="w-full space-y-1 mt-2">
+          <div className="w-full space-y-1.5 mt-2">
             {statusData.map((d) => (
-              <div key={d.status} className="flex justify-between text-xs">
-                <span className="flex items-center"><span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: STATUS_COLORS[d.status] || '#94a3b8' }} />{d.status?.replace('_', ' ')}</span>
-                <span className="font-bold">{d.count}</span>
+              <div key={d.status} className="flex justify-between text-xs items-center">
+                <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[d.status] || '#94a3b8' }} /><span className="capitalize text-slate-600">{d.status?.replace('_', ' ')}</span></span>
+                <span className="font-bold text-slate-800">{d.count}</span>
               </div>
             ))}
           </div>
@@ -186,33 +184,33 @@ export default function DashboardPage() {
       </section>
 
       {/* Recent Complaints */}
-      <section className="bg-white rounded-xl shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-          <h4 className="font-bold text-slate-800">Recent Complaints</h4>
-          <button className="text-sm font-semibold text-brand-orange hover:underline" onClick={() => navigate('/complaints')}>View All</button>
+      <section className="card overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+          <h4 className="font-semibold text-slate-900 text-sm">Recent Complaints</h4>
+          <button className="btn-ghost btn-sm text-primary" onClick={() => navigate('/complaints')}>View All</button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
-                <th className="px-6 py-4 font-bold">ID</th>
-                <th className="px-6 py-4 font-bold">Title</th>
-                <th className="px-6 py-4 font-bold">Status</th>
-                <th className="px-6 py-4 font-bold">Priority</th>
-                <th className="px-6 py-4 font-bold">Date</th>
+              <tr className="table-header">
+                <th className="table-cell font-semibold">ID</th>
+                <th className="table-cell font-semibold">Title</th>
+                <th className="table-cell font-semibold">Status</th>
+                <th className="table-cell font-semibold">Priority</th>
+                <th className="table-cell font-semibold">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-50">
               {recent.map((c) => (
-                <tr key={c.id} className={`hover:bg-slate-50 transition-colors ${c._demo ? 'opacity-70' : 'cursor-pointer'}`} onClick={() => !c._demo && navigate(`/complaints/${c.id}`)}>
-                  <td className="px-6 py-4 font-mono text-[11px] font-bold text-blue-600 bg-blue-50 rounded">{c.complaint_id}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-700">{c.title}</td>
-                  <td className="px-6 py-4"><span className={`px-2.5 py-1 ${statusBadge(c.status)} rounded-full text-[10px] font-bold uppercase`}>{c.status?.replace('_', ' ')}</span></td>
-                  <td className="px-6 py-4 capitalize text-slate-600">{c.priority}</td>
-                  <td className="px-6 py-4 text-slate-500">{c.created_at?.slice(0, 10)}</td>
+                <tr key={c.id} className={`table-row ${c._demo ? 'opacity-50' : ''}`} onClick={() => !c._demo && navigate(`/complaints/${c.id}`)}>
+                  <td className="table-cell"><span className="font-mono text-[11px] font-semibold bg-primary-50 text-primary px-2.5 py-1 rounded-lg">{c.complaint_id}</span></td>
+                  <td className="table-cell font-medium text-slate-800">{c.title}</td>
+                  <td className="table-cell"><span className={statusBadgeClass(c.status)}>{c.status?.replace('_', ' ')}</span></td>
+                  <td className="table-cell capitalize text-slate-500 text-xs">{c.priority}</td>
+                  <td className="table-cell"><span className="font-mono text-xs text-slate-400">{c.created_at?.slice(0, 10)}</span></td>
                 </tr>
               ))}
-              {recent.length === 0 && <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">No complaints yet</td></tr>}
+              {recent.length === 0 && <tr><td colSpan={5} className="table-cell text-center text-slate-400 py-12">No complaints yet</td></tr>}
             </tbody>
           </table>
         </div>

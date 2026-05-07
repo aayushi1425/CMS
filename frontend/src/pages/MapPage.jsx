@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import { complaintsAPI } from '../services/api';
 import 'leaflet/dist/leaflet.css';
 
-const STATUS_COLORS = { pending: '#facc15', in_progress: '#3b82f6', resolved: '#22c55e', escalated: '#ef4444' };
+const STATUS_COLORS = { pending: '#f59e0b', in_progress: '#3b82f6', resolved: '#10b981', escalated: '#ef4444' };
 const CENTER = [22.7196, 75.8577];
 
 const DUMMY_MAP = [
@@ -48,14 +48,14 @@ export default function MapPage() {
 
   return (
     <div className="flex-1 flex flex-col" style={{ minHeight: 0 }}>
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0 z-20">
+      <header className="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between shrink-0 z-20">
         <div>
-          <h2 className="text-xl font-bold text-brand-navy">Live Map</h2>
-          <p className="text-sm text-slate-500">{filtered.length} complaint{filtered.length !== 1 ? 's' : ''} shown</p>
+          <h2 className="page-title text-lg">Live Map</h2>
+          <p className="text-xs text-slate-400 mt-0.5">{filtered.length} complaint{filtered.length !== 1 ? 's' : ''} shown</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {['all', 'pending', 'in_progress', 'resolved', 'escalated'].map((s) => (
-            <button key={s} onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${filter === s ? 'bg-brand-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            <button key={s} onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 capitalize ${filter === s ? 'bg-primary text-white shadow-md shadow-primary/20' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
               {s === 'all' ? 'All' : s.replace('_', ' ')}
             </button>
           ))}
@@ -64,7 +64,9 @@ export default function MapPage() {
 
       <div className="flex-1 relative" style={{ minHeight: '500px' }}>
         {loading ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-100"><span className="material-symbols-outlined animate-spin text-4xl text-brand-navy">progress_activity</span></div>
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-50">
+            <span className="material-symbols-outlined animate-spin text-4xl text-primary">progress_activity</span>
+          </div>
         ) : (
           <MapContainer center={CENTER} zoom={13} scrollWheelZoom={true} className="absolute inset-0" style={{ height: '100%', width: '100%' }}>
             <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -72,11 +74,11 @@ export default function MapPage() {
               c.latitude && c.longitude && (
                 <CircleMarker key={c.id} center={[parseFloat(c.latitude), parseFloat(c.longitude)]} radius={markerRadius(c.upvote_count || 0)} pathOptions={{ color: STATUS_COLORS[c.status] || '#94a3b8', fillColor: STATUS_COLORS[c.status] || '#94a3b8', fillOpacity: 0.7, weight: 2 }}>
                   <Popup>
-                    <div>
-                      <p style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: '#2563eb', background: '#eff6ff', display: 'inline-block', padding: '2px 6px', borderRadius: 9999, marginBottom: 4 }}>{c.complaint_id}</p>
-                      <p style={{ fontWeight: 600, fontSize: 13, color: '#1e293b' }}>{c.title}</p>
-                      <p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{c.status?.replace('_', ' ')} · ▲ {c.upvote_count || 0}</p>
-                      <button onClick={() => navigate(`/complaints/${c.id}`)} style={{ marginTop: 6, fontSize: 11, color: '#ec5b13', fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>View Details →</button>
+                    <div style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+                      <p style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: '#4F46E5', background: '#EEF2FF', display: 'inline-block', padding: '2px 8px', borderRadius: 8, marginBottom: 6 }}>{c.complaint_id}</p>
+                      <p style={{ fontWeight: 600, fontSize: 13, color: '#0f172a', marginBottom: 2 }}>{c.title}</p>
+                      <p style={{ fontSize: 11, color: '#64748b' }}>{c.status?.replace('_', ' ')} · ▲ {c.upvote_count || 0}</p>
+                      <button onClick={() => navigate(`/complaints/${c.id}`)} style={{ marginTop: 8, fontSize: 11, color: '#4F46E5', fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>View Details →</button>
                     </div>
                   </Popup>
                 </CircleMarker>
@@ -85,11 +87,15 @@ export default function MapPage() {
           </MapContainer>
         )}
 
-        <div className="absolute bottom-6 left-6 bg-white rounded-xl shadow-lg border border-slate-200 p-4" style={{ zIndex: 1000 }}>
-          <h4 className="text-xs font-bold uppercase text-slate-500 mb-3">Legend</h4>
-          <div className="space-y-2">
+        {/* Legend */}
+        <div className="absolute bottom-6 left-6 card p-4 shadow-float" style={{ zIndex: 1000 }}>
+          <h4 className="text-[10px] font-bold uppercase text-slate-400 mb-2 tracking-wider">Legend</h4>
+          <div className="space-y-1.5">
             {Object.entries(STATUS_COLORS).map(([s, color]) => (
-              <div key={s} className="flex items-center gap-2 text-xs"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />{s.replace('_', ' ')}</div>
+              <div key={s} className="flex items-center gap-2 text-xs text-slate-600 capitalize">
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
+                {s.replace('_', ' ')}
+              </div>
             ))}
           </div>
         </div>

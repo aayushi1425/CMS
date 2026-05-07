@@ -1,5 +1,5 @@
 /**
- * Centralized constants for CivicFix 311
+ * Centralized constants for CivicPulse
  */
 
 // Complaint Priorities
@@ -12,27 +12,27 @@ export const PRIORITIES = [
 
 export const PRIORITY_COLORS = {
   low: 'bg-slate-100 text-slate-700 border-slate-200',
-  medium: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-  high: 'bg-orange-100 text-orange-700 border-orange-200',
-  urgent: 'bg-red-100 text-red-700 border-red-200',
+  medium: 'bg-amber-50 text-amber-700 border-amber-200',
+  high: 'bg-orange-50 text-orange-700 border-orange-200',
+  urgent: 'bg-red-50 text-red-700 border-red-200',
 };
 
 // Complaint Statuses
 export const STATUSES = [
-  { value: 'pending', label: 'Pending', color: 'yellow' },
+  { value: 'pending', label: 'Pending', color: 'amber' },
   { value: 'in_progress', label: 'In Progress', color: 'blue' },
-  { value: 'resolved', label: 'Resolved', color: 'green' },
+  { value: 'resolved', label: 'Resolved', color: 'emerald' },
   { value: 'closed', label: 'Closed', color: 'slate' },
   { value: 'escalated', label: 'Escalated', color: 'red' },
   { value: 'rejected', label: 'Rejected', color: 'gray' },
 ];
 
 export const STATUS_COLORS = {
-  pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-  in_progress: 'bg-blue-100 text-blue-700 border-blue-200',
-  resolved: 'bg-green-100 text-green-700 border-green-200',
+  pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  in_progress: 'bg-blue-50 text-blue-700 border-blue-200',
+  resolved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   closed: 'bg-slate-100 text-slate-700 border-slate-200',
-  escalated: 'bg-red-100 text-red-700 border-red-200',
+  escalated: 'bg-red-50 text-red-700 border-red-200',
   rejected: 'bg-gray-100 text-gray-700 border-gray-200',
 };
 
@@ -61,19 +61,19 @@ export const ROLE_LABELS = {
 };
 
 export const ROLE_COLORS = {
-  citizen: 'bg-slate-100 text-slate-800',
-  field_officer: 'bg-blue-100 text-blue-800',
-  dept_head: 'bg-teal-100 text-teal-800',
-  admin: 'bg-purple-100 text-purple-800',
+  citizen: 'bg-slate-100 text-slate-700',
+  field_officer: 'bg-blue-50 text-blue-700',
+  dept_head: 'bg-accent-50 text-accent',
+  admin: 'bg-primary-50 text-primary',
 };
 
 // Notification Types
 export const NOTIFICATION_TYPES = {
-  submitted: { icon: 'check_circle', color: 'bg-green-50 text-green-600' },
-  status: { icon: 'update', color: 'bg-blue-50 text-blue-600' },
+  submitted: { icon: 'check_circle', color: 'bg-accent-50 text-accent' },
+  status: { icon: 'sync', color: 'bg-blue-50 text-blue-600' },
   assigned: { icon: 'person_add', color: 'bg-purple-50 text-purple-600' },
   escalated: { icon: 'priority_high', color: 'bg-red-50 text-red-600' },
-  resolved: { icon: 'task_alt', color: 'bg-teal-50 text-teal-600' },
+  resolved: { icon: 'task_alt', color: 'bg-accent-50 text-accent' },
 };
 
 // Form validation patterns

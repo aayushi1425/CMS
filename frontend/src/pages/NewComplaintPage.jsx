@@ -6,6 +6,12 @@ import { INDORE_WARDS } from '../constants/wards';
 import { validateRequired, validateMinLength, validateLatitude, validateLongitude, validateFile } from '../utils/validators';
 
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+const PRIORITY_STYLES = {
+  low: 'text-slate-600',
+  medium: 'text-amber-600',
+  high: 'text-orange-600',
+  urgent: 'text-red-600',
+};
 
 const DUMMY_CATEGORIES = [
   { id: 1, name: 'Roads & Potholes', department_name: 'Public Works' },
@@ -74,33 +80,23 @@ export default function NewComplaintPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Client-side validation
     const errors = [];
-
     const titleError = validateRequired(title, 'Title') || validateMinLength(title, 10, 'Title');
     if (titleError) errors.push(titleError);
-
     const categoryError = validateRequired(category, 'Category');
     if (categoryError) errors.push(categoryError);
-
     const descError = validateRequired(description, 'Description') || validateMinLength(description, 20, 'Description');
     if (descError) errors.push(descError);
-
     const latError = validateLatitude(latitude);
     if (latError) errors.push(latError);
-
     const lngError = validateLongitude(longitude);
     if (lngError) errors.push(lngError);
-
     const photoError = validateFile(photo);
     if (photoError) errors.push(photoError);
-
     if (errors.length > 0) {
       errors.forEach(err => toast.error(err));
       return;
     }
-
     setLoading(true);
     try {
       const fd = new FormData();
@@ -130,115 +126,135 @@ export default function NewComplaintPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-[760px] mx-auto py-12 px-6 lg:px-0">
-        <header className="mb-10 flex items-start justify-between">
+      <div className="max-w-[720px] mx-auto py-10 px-6 lg:px-0">
+        <header className="mb-8 flex items-start justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-slate-custom mb-2">New Complaint</h1>
-            <p className="text-muted-custom text-lg">Report a civic issue — tracked and assigned automatically</p>
+            <h1 className="page-title">Report Issue</h1>
+            <p className="page-subtitle">Submit a civic complaint — tracked and assigned automatically</p>
           </div>
-          <button type="button" onClick={fillDemo} className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg text-sm font-bold transition-colors">
-            <span className="material-symbols-outlined text-lg">science</span> Fill Demo
+          <button type="button" onClick={fillDemo} className="btn-sm bg-amber-50 hover:bg-amber-100 text-amber-600 border border-amber-200 font-semibold rounded-lg transition-colors">
+            <span className="material-symbols-outlined text-sm">science</span> Demo
           </button>
         </header>
 
-        <form className="space-y-6" onSubmit={handleSubmit}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
           {/* Section 1 */}
-          <section className="bg-white rounded-xl border border-border-custom shadow-sm p-6">
-            <header className="mb-6"><span className="text-xs font-bold uppercase tracking-widest text-muted-custom">01 — Basic Information</span></header>
-            <div className="space-y-5">
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-slate-custom">Complaint Title *</label>
-                <input className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" placeholder="e.g. Broken streetlight near MG Road" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <section className="card p-6">
+            <header className="mb-5">
+              <span className="badge bg-primary-50 text-primary border border-primary-100 text-[10px]">01 — Basic Information</span>
+            </header>
+            <div className="space-y-4">
+              <div>
+                <label className="input-label">Complaint Title *</label>
+                <input className="input" placeholder="e.g. Broken streetlight near MG Road" value={title} onChange={(e) => setTitle(e.target.value)} />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-custom">Category *</label>
-                  <select className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none cursor-pointer" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="input-label">Category *</label>
+                  <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="">Select Category</option>
                     {(Array.isArray(categories) ? categories : []).map((cat) => <option key={cat.id} value={cat.id}>{cat.name}{cat.department_name ? ` (${cat.department_name})` : ''}</option>)}
                   </select>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-custom">Priority</label>
-                  <div className="flex items-center border border-border-custom rounded-lg overflow-hidden h-[45px]">
+                <div>
+                  <label className="input-label">Priority</label>
+                  <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden h-[44px]">
                     {PRIORITIES.map((p) => (
-                      <button key={p} type="button" onClick={() => setPriority(p)} className={`flex-1 h-full text-xs font-bold border-r border-border-custom last:border-r-0 transition-colors uppercase ${priority === p ? (p === 'urgent' ? 'text-red-600 ring-2 ring-red-500 ring-inset bg-red-50' : 'bg-primary/10 text-primary') : (p === 'urgent' ? 'hover:bg-red-50 text-red-600' : 'hover:bg-slate-50')}`}>
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPriority(p)}
+                        className={`flex-1 h-full text-xs font-bold border-r border-slate-200 last:border-r-0 transition-all duration-200 uppercase ${
+                          priority === p
+                            ? `bg-primary-50 ${PRIORITY_STYLES[p] || 'text-primary'} ring-2 ring-primary/20 ring-inset`
+                            : `hover:bg-slate-50 ${PRIORITY_STYLES[p] || 'text-slate-500'}`
+                        }`}
+                      >
                         {p}
                       </button>
                     ))}
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-slate-custom">Detailed Description *</label>
-                <textarea className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all resize-none" placeholder="Provide more context about the issue..." rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+              <div>
+                <label className="input-label">Detailed Description *</label>
+                <textarea className="input resize-none" placeholder="Provide more context about the issue..." rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
               </div>
             </div>
           </section>
 
           {/* Section 2 */}
-          <section className="bg-white rounded-xl border border-border-custom shadow-sm p-6">
-            <header className="mb-6"><span className="text-xs font-bold uppercase tracking-widest text-muted-custom">02 — Location</span></header>
-            <div className="space-y-5">
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-slate-custom">Full Address</label>
+          <section className="card p-6">
+            <header className="mb-5">
+              <span className="badge bg-accent-50 text-accent border border-accent-100 text-[10px]">02 — Location</span>
+            </header>
+            <div className="space-y-4">
+              <div>
+                <label className="input-label">Full Address</label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-muted-custom text-xl">location_on</span>
-                  <input className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none" placeholder="Street name, landmark, area..." value={address} onChange={(e) => setAddress(e.target.value)} />
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">location_on</span>
+                  <input className="input pl-10" placeholder="Street name, landmark, area..." value={address} onChange={(e) => setAddress(e.target.value)} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-custom">Ward</label>
-                  <select className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none cursor-pointer" value={ward} onChange={(e) => setWard(e.target.value)}>
-                    <option value="">Select ward...</option>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label className="input-label">Ward</label>
+                  <select className="input" value={ward} onChange={(e) => setWard(e.target.value)}>
+                    <option value="">Select...</option>
                     {INDORE_WARDS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
                   </select>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-custom">Latitude</label>
-                  <input className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-muted-custom" placeholder="22.7196" value={latitude} onChange={(e) => setLatitude(e.target.value)} />
+                <div>
+                  <label className="input-label">Latitude</label>
+                  <input className="input" placeholder="22.7196" value={latitude} onChange={(e) => setLatitude(e.target.value)} />
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-semibold text-slate-custom">Longitude</label>
-                  <input className="w-full px-4 py-2.5 rounded-lg border border-border-custom bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-muted-custom" placeholder="75.8577" value={longitude} onChange={(e) => setLongitude(e.target.value)} />
+                <div>
+                  <label className="input-label">Longitude</label>
+                  <input className="input" placeholder="75.8577" value={longitude} onChange={(e) => setLongitude(e.target.value)} />
                 </div>
-                <button type="button" onClick={autoDetect} className="w-full flex items-center justify-center gap-2 h-[45px] text-primary font-bold hover:bg-primary/5 rounded-lg transition-colors">
-                  <span className="material-symbols-outlined text-xl">my_location</span><span>Auto-detect</span>
+                <button type="button" onClick={autoDetect} className="btn-ghost h-[44px] text-primary text-xs">
+                  <span className="material-symbols-outlined text-lg">my_location</span> Auto-detect
                 </button>
               </div>
             </div>
           </section>
 
           {/* Section 3 */}
-          <section className="bg-white rounded-xl border border-border-custom shadow-sm p-6">
-            <header className="mb-6"><span className="text-xs font-bold uppercase tracking-widest text-muted-custom">03 — Photo Evidence</span></header>
-            <div className="space-y-6">
-              <label className="border-2 border-dashed border-border-custom rounded-xl p-8 flex flex-col items-center justify-center gap-4 bg-slate-50/50 cursor-pointer hover:bg-slate-100 transition-colors">
-                <input type="file" accept="image/jpeg,image/png" className="hidden" onChange={handlePhoto} />
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary"><span className="material-symbols-outlined text-3xl">photo_camera</span></div>
-                <div className="text-center">
-                  <p className="text-slate-custom font-bold text-lg mb-1">Choose photo</p>
-                  <p className="text-sm text-muted-custom">Max 5MB · JPG or PNG</p>
+          <section className="card p-6">
+            <header className="mb-5">
+              <span className="badge bg-blue-50 text-blue-600 border border-blue-100 text-[10px]">03 — Photo Evidence</span>
+            </header>
+            <label className="card border-2 border-dashed border-slate-200 p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/30 hover:bg-primary-50/30 transition-all duration-200 group">
+              <input type="file" accept="image/jpeg,image/png" className="hidden" onChange={handlePhoto} />
+              <div className="w-14 h-14 rounded-2xl bg-primary-50 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                <span className="material-symbols-outlined text-2xl">photo_camera</span>
+              </div>
+              <div className="text-center">
+                <p className="text-sm font-semibold text-slate-700 mb-0.5">Choose photo</p>
+                <p className="text-xs text-slate-400">Max 5MB · JPG or PNG</p>
+              </div>
+            </label>
+            {preview && (
+              <div className="flex flex-wrap gap-3 mt-4">
+                <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                  <img className="w-full h-full object-cover" src={preview} alt="Preview" />
+                  <button type="button" onClick={() => { setPhoto(null); setPreview(null); }} className="absolute top-1 right-1 bg-white/90 text-slate-700 rounded-full p-0.5 hover:bg-danger hover:text-white transition-all shadow-sm">
+                    <span className="material-symbols-outlined text-sm">close</span>
+                  </button>
                 </div>
-              </label>
-              {preview && (
-                <div className="flex flex-wrap gap-4">
-                  <div className="relative w-24 h-24 rounded-lg overflow-hidden border border-border-custom">
-                    <img className="w-full h-full object-cover" src={preview} alt="Preview" />
-                    <button type="button" onClick={() => { setPhoto(null); setPreview(null); }} className="absolute top-1 right-1 bg-white/90 text-slate-900 rounded-full p-0.5 hover:bg-red-500 hover:text-white transition-all shadow-sm">
-                      <span className="material-symbols-outlined text-base">close</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </section>
 
-          <div className="flex items-center justify-end gap-4 pt-4">
-            <button type="button" onClick={() => navigate(-1)} className="px-6 py-3 font-bold text-slate-custom hover:bg-slate-200 rounded-lg transition-colors">Cancel</button>
-            <button type="submit" disabled={loading} className="px-8 py-3 bg-primary hover:bg-[#e8590c] text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center gap-2 disabled:opacity-50">
-              {loading ? 'Submitting...' : 'Submit Complaint'}
+          {/* Submit */}
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onClick={() => navigate(-1)} className="btn-ghost">Cancel</button>
+            <button type="submit" disabled={loading} className="btn-primary btn-lg">
+              {loading ? (
+                <span className="material-symbols-outlined animate-spin">progress_activity</span>
+              ) : (
+                <>Submit Complaint <span className="material-symbols-outlined text-lg">send</span></>
+              )}
             </button>
           </div>
         </form>

@@ -3,7 +3,7 @@ import { authAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { formatDate } from '../utils/dateFormatter';
 
-const ROLE_COLORS = { admin: 'bg-purple-100 text-purple-800', field_officer: 'bg-blue-100 text-blue-800', dept_head: 'bg-teal-100 text-teal-800', citizen: 'bg-slate-100 text-slate-800' };
+const ROLE_COLORS = { admin: 'bg-purple-50 text-purple-700 border-purple-200', field_officer: 'bg-blue-50 text-blue-700 border-blue-200', dept_head: 'bg-accent-50 text-accent border-accent-200', citizen: 'bg-slate-100 text-slate-600 border-slate-200' };
 const ROLE_LABELS = { admin: 'Admin', field_officer: 'Officer', dept_head: 'Dept Head', citizen: 'Citizen' };
 
 const DUMMY_USERS = [
@@ -40,72 +40,68 @@ export default function AdminUsersPage() {
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
-      <header className="flex items-center justify-between px-6 py-6 bg-white border-b border-slate-200">
+      <header className="flex items-center justify-between px-6 py-5 bg-white border-b border-slate-100">
         <div>
-          <h2 className="text-2xl font-bold text-brand-navy">User Management</h2>
-          <p className="text-sm text-slate-500">{users.length} users</p>
+          <h2 className="page-title text-xl">User Management</h2>
+          <p className="text-xs text-slate-400 mt-0.5">{users.length} users</p>
         </div>
       </header>
 
-      <section className="p-6">
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center">
-          <div className="flex-1 min-w-[240px]">
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-              <input className="w-full pl-10 pr-4 py-2 bg-slate-50 border-slate-200 rounded-lg focus:ring-primary focus:border-primary" placeholder="Search users..." type="text" value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
+      <section className="p-4 lg:p-6">
+        <div className="card p-3 flex flex-wrap gap-3 items-center mb-4">
+          <div className="flex-1 min-w-[220px] relative">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+            <input className="input pl-10 py-2.5" placeholder="Search users..." type="text" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             {['', 'admin', 'dept_head', 'field_officer', 'citizen'].map((r) => (
-              <button key={r} onClick={() => setRoleFilter(r)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${roleFilter === r ? 'bg-brand-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+              <button key={r} onClick={() => setRoleFilter(r)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${roleFilter === r ? 'bg-primary text-white shadow-md shadow-primary/20' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
                 {r ? ROLE_LABELS[r] : 'All'}
               </button>
             ))}
           </div>
         </div>
-      </section>
 
-      <section className="px-6 pb-8 flex-1">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="card overflow-hidden">
           {loading ? (
-            <div className="flex items-center justify-center py-16"><span className="material-symbols-outlined animate-spin text-3xl text-brand-navy">progress_activity</span></div>
+            <div className="flex items-center justify-center py-16"><span className="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200">
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">User</th>
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Role</th>
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Department</th>
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Phone</th>
-                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Joined</th>
+                  <tr className="table-header">
+                    <th className="table-cell font-semibold">User</th>
+                    <th className="table-cell font-semibold">Role</th>
+                    <th className="table-cell font-semibold">Department</th>
+                    <th className="table-cell font-semibold">Phone</th>
+                    <th className="table-cell font-semibold">Joined</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-50">
                   {users.map((u) => (
-                    <tr key={u.id} className={`hover:bg-slate-50 transition-colors ${u._demo ? 'opacity-60' : ''}`}>
-                      <td className="px-6 py-4">
+                    <tr key={u.id} className={`hover:bg-slate-50/50 transition-colors ${u._demo ? 'opacity-50' : ''}`}>
+                      <td className="table-cell">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-brand-navy flex items-center justify-center text-white text-xs font-bold">
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white text-xs font-bold">
                             {(u.first_name?.[0] || u.username?.[0] || '?').toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-slate-800 text-sm">{u.first_name} {u.last_name}</p>
-                            <p className="text-xs text-slate-500">@{u.username}</p>
+                            <p className="font-medium text-slate-800 text-sm">{u.first_name} {u.last_name}</p>
+                            <p className="text-xs text-slate-400">@{u.username}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${ROLE_COLORS[u.role] || 'bg-slate-100 text-slate-800'}`}>
+                      <td className="table-cell">
+                        <span className={`badge border ${ROLE_COLORS[u.role] || 'bg-slate-100 text-slate-700'}`}>
                           {ROLE_LABELS[u.role] || u.role}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-600">{u.department_name || u.department?.name || '—'}</td>
-                      <td className="px-6 py-4 text-sm text-slate-600">{u.phone || '—'}</td>
-                      <td className="px-6 py-4"><span className="font-mono text-xs text-slate-400">{formatDate(u.date_joined)}</span></td>
+                      <td className="table-cell text-sm text-slate-500">{u.department_name || u.department?.name || '—'}</td>
+                      <td className="table-cell text-sm text-slate-500">{u.phone || '—'}</td>
+                      <td className="table-cell"><span className="font-mono text-xs text-slate-400">{formatDate(u.date_joined)}</span></td>
                     </tr>
                   ))}
-                  {users.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No users found</td></tr>}
+                  {users.length === 0 && <tr><td colSpan={5} className="table-cell text-center text-slate-400 py-12">No users found</td></tr>}
                 </tbody>
               </table>
             </div>

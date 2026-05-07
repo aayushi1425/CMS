@@ -2,24 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "Public Sans", sans-serif;
-  min-height: 100dvh;
+/* ── Base Styles ───────────────────────────────────────────── */
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply font-sans text-slate-900 bg-surface;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    @apply bg-primary-200 text-primary-900;
+  }
 }
 
+/* ── Material Icons ────────────────────────────────────────── */
 .material-symbols-outlined {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
-
-.fill-1 {
+.fill-icon {
   font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
+/* ── Scrollbar ─────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
@@ -29,55 +43,178 @@ body {
   background: #94a3b8;
 }
 
-.chart-donut {
-  background: conic-gradient(
-    #0b1d51 0% 40%,
-    #e8590c 40% 65%,
-    #14b8a6 65% 85%,
-    #ef4444 85% 100%
-  );
-  border-radius: 50%;
-  position: relative;
-}
-.chart-donut::after {
-  content: "";
-  position: absolute;
-  top: 25%;
-  left: 25%;
-  width: 50%;
-  height: 50%;
-  background: white;
-  border-radius: 50%;
-}
-
-.chart-gradient {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 29, 81, 0.1) 0%,
-    rgba(11, 29, 81, 0) 100%
-  );
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-pattern {
-  background-image: radial-gradient(circle at 2px 2px, rgba(232, 89, 12, 0.1) 1px, transparent 0);
-  background-size: 40px 40px;
-}
-
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ── Reusable Components ───────────────────────────────────── */
+@layer components {
+  /* Glass card */
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-white/50 rounded-2xl shadow-glass;
+  }
+
+  /* Solid card */
+  .card {
+    @apply bg-white rounded-2xl shadow-card border border-slate-100 transition-shadow duration-200;
+  }
+  .card:hover {
+    @apply shadow-card-hover;
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply bg-gradient-to-r from-slate-100 via-slate-200 to-slate-100 rounded-lg animate-shimmer;
+    background-size: 200% 100%;
+  }
+
+  /* Page header */
+  .page-header {
+    @apply mb-8;
+  }
+  .page-title {
+    @apply text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight;
+  }
+  .page-subtitle {
+    @apply text-slate-500 mt-1 text-sm;
+  }
+
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98];
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white px-5 py-2.5 text-sm shadow-md shadow-primary/20 
+           hover:bg-primary-600 focus:ring-primary-400;
+  }
+  .btn-accent {
+    @apply btn bg-accent text-white px-5 py-2.5 text-sm shadow-md shadow-accent/20 
+           hover:bg-accent-600 focus:ring-accent-400;
+  }
+  .btn-outline {
+    @apply btn border-2 border-slate-200 text-slate-700 px-5 py-2.5 text-sm 
+           hover:bg-slate-50 hover:border-slate-300 focus:ring-slate-300;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 px-4 py-2 text-sm hover:bg-slate-100 focus:ring-slate-200;
+  }
+  .btn-danger {
+    @apply btn bg-danger text-white px-5 py-2.5 text-sm shadow-md shadow-danger/20 
+           hover:bg-red-600 focus:ring-red-400;
+  }
+  .btn-lg {
+    @apply px-8 py-4 text-base rounded-2xl;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs rounded-lg;
+  }
+
+  /* Input */
+  .input {
+    @apply w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm
+           placeholder:text-slate-400 transition-all duration-200
+           focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none;
+  }
+  .input-label {
+    @apply block text-sm font-semibold text-slate-700 mb-1.5;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+  }
+
+  /* Status badges */
+  .badge-pending {
+    @apply badge bg-amber-50 text-amber-700 border border-amber-200;
+  }
+  .badge-in_progress {
+    @apply badge bg-blue-50 text-blue-700 border border-blue-200;
+  }
+  .badge-resolved {
+    @apply badge bg-emerald-50 text-emerald-700 border border-emerald-200;
+  }
+  .badge-escalated {
+    @apply badge bg-red-50 text-red-700 border border-red-200;
+  }
+  .badge-closed {
+    @apply badge bg-slate-100 text-slate-600 border border-slate-200;
+  }
+
+  /* Stat card */
+  .stat-card {
+    @apply card p-5 flex flex-col gap-2 relative overflow-hidden;
+  }
+  .stat-card::after {
+    content: "";
+    @apply absolute top-0 right-0 w-20 h-20 rounded-full opacity-5;
+  }
+
+  /* Table */
+  .table-header {
+    @apply bg-slate-50/80 text-slate-500 text-xs font-semibold uppercase tracking-wider;
+  }
+  .table-row {
+    @apply hover:bg-primary-50/30 transition-colors duration-150 cursor-pointer;
+  }
+  .table-cell {
+    @apply px-5 py-4 text-sm;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    @apply animate-spin text-primary;
+  }
+
+  /* Fade animations for staggered children */
+  .animate-stagger > * {
+    @apply animate-fade-up;
+  }
+}
+
+/* ── Chart Gradient ────────────────────────────────────────── */
+.chart-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(79, 70, 229, 0.08) 0%,
+    rgba(79, 70, 229, 0) 100%
+  );
+}
+
+/* ── Hero background pattern ──────────────────────────────── */
+.hero-pattern {
+  background-image: radial-gradient(
+    circle at 2px 2px,
+    rgba(79, 70, 229, 0.07) 1px,
+    transparent 0
+  );
+  background-size: 32px 32px;
+}
+
+.hero-mesh {
+  background-image:
+    radial-gradient(at 40% 20%, rgba(79, 70, 229, 0.15) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(79, 70, 229, 0.08) 0px, transparent 50%);
+}
+
+/* ── Gradient text ─────────────────────────────────────────── */
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-400 to-accent;
+}
+
+/* ── Focus ring reset ──────────────────────────────────────── */
+[type="text"]:focus,
+[type="email"]:focus,
+[type="password"]:focus,
+[type="tel"]:focus,
+textarea:focus,
+select:focus {
+  --tw-ring-color: rgba(79, 70, 229, 0.15);
+  border-color: #4F46E5;
 }
